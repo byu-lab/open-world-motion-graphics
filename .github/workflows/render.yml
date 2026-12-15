@@ -1,0 +1,32 @@
+name: Render Open World
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1-mesa-dri libglx-mesa0 libxkbcommon-x11-0 libsm6 libxi6 libxrender1 libxrandr2 libxfixes3 libxcursor1 libxinerama1
+          wget -q https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz
+          tar -xf blender-4.5.0-linux-x64.tar.xz
+          mv blender-4.5.0-linux-x64 blender
+      - name: Render chunk
+        env:
+          FRAME_AWAL: ${{ (matrix.chunk - 1) * 12 + 1 }}
+          FRAME_AKHIR: ${{ matrix.chunk * 12 }}
+          OUTPUT_DIR: frames
+          SAMPLES: "16"
+        run: ./blender/blender -b --python render_github.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.chunk }}
+          path: frames/
+          retention-days: 7
