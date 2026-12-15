@@ -20,11 +20,13 @@ jobs:
           mv blender-4.5.0-linux-x64 blender
       - name: Render chunk
         env:
-          FRAME_AWAL: ${{ (matrix.chunk - 1) * 12 + 1 }}
-          FRAME_AKHIR: ${{ matrix.chunk * 12 }}
+          CHUNK: ${{ matrix.chunk }}
           OUTPUT_DIR: frames
           SAMPLES: "16"
-        run: ./blender/blender -b --python render_github.py
+        run: |
+          export FRAME_AWAL=$(( (CHUNK - 1) * 12 + 1 ))
+          export FRAME_AKHIR=$(( CHUNK * 12 ))
+          ./blender/blender -b --python render_github.py
       - uses: actions/upload-artifact@v4
         with:
           name: frames-${{ matrix.chunk }}
